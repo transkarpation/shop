@@ -39,14 +39,14 @@ export default async function ProductPage({
         <h1 className="text-3xl font-bold">{product.name}</h1>
         <p className="text-2xl font-semibold">{formatPrice(product.priceCents)}</p>
         <p className="text-sm text-neutral-600">
-          {product.stock > 0 ? `В наявності: ${product.stock} шт.` : "Немає в наявності"}
+          {product.stock > 0 ? `In stock: ${product.stock}` : "Out of stock"}
         </p>
 
         {session?.user ? (
           <AddToCart productId={product.id} disabled={product.stock === 0} />
         ) : (
           <Link href={`/login?callbackUrl=/products/${product.id}`} className="btn">
-            Увійдіть, щоб купити
+            Sign in to buy
           </Link>
         )}
 

@@ -20,7 +20,7 @@ const productInput = z.object({
 });
 
 export const productRouter = createTRPCRouter({
-  /** Каталог: активні товари активних магазинів */
+  /** Catalog: active products of active stores */
   list: publicProcedure
     .input(
       z

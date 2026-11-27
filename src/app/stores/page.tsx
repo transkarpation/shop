@@ -15,11 +15,11 @@ export default async function StoresPage({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold">Магазини</h1>
-        <SearchForm defaultValue={q} placeholder="Пошук магазинів" />
+        <h1 className="text-2xl font-bold">Stores</h1>
+        <SearchForm defaultValue={q} placeholder="Search stores" />
       </div>
       {stores.length === 0 ? (
-        <p className="text-neutral-500">Магазинів не знайдено.</p>
+        <p className="text-neutral-500">No stores found.</p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {stores.map((s) => (

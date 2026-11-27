@@ -16,8 +16,8 @@ import {
 
 export const orderRouter = createTRPCRouter({
   /**
-   * Оформлює кошик: товари групуються за магазином, на кожен магазин
-   * створюється окреме замовлення. Залишки списуються в тій самій транзакції.
+   * Checks out the cart: items are grouped by store and one order is created
+   * per store. Stock is decremented in the same transaction.
    */
   checkout: protectedProcedure
     .input(
@@ -36,10 +36,10 @@ export const orderRouter = createTRPCRouter({
           .from(cartItems)
           .where(eq(cartItems.userId, userId));
         if (cart.length === 0) {
-          throw new TRPCError({ code: "BAD_REQUEST", message: "Кошик порожній" });
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Your cart is empty" });
         }
 
-        // Блокуємо рядки товарів до кінця транзакції
+        // Lock product rows until the transaction ends
         const locked = await tx
           .select()
           .from(products)
@@ -53,13 +53,13 @@ export const orderRouter = createTRPCRouter({
           if (!product?.isActive) {
             throw new TRPCError({
               code: "BAD_REQUEST",
-              message: "Деякі товари з кошика більше недоступні",
+              message: "Some items in your cart are no longer available",
             });
           }
           if (product.stock < item.quantity) {
             throw new TRPCError({
               code: "BAD_REQUEST",
-              message: `Недостатньо на складі: ${product.name} (є ${product.stock})`,
+              message: `Not enough stock: ${product.name} (${product.stock} left)`,
             });
           }
           const list = groups.get(product.storeId) ?? [];
@@ -102,7 +102,7 @@ export const orderRouter = createTRPCRouter({
       });
     }),
 
-  /** Замовлення покупця */
+  /** Orders placed by the current buyer */
   mine: protectedProcedure.query(({ ctx }) => {
     return ctx.db.query.orders.findMany({
       where: eq(orders.buyerId, ctx.session.user.id),
@@ -114,7 +114,7 @@ export const orderRouter = createTRPCRouter({
     });
   }),
 
-  /** Замовлення, що надійшли в магазин (для продавця) */
+  /** Orders received by a store (seller view) */
   forStore: protectedProcedure
     .input(z.object({ storeId: z.number().int() }))
     .query(async ({ ctx, input }) => {
@@ -129,7 +129,7 @@ export const orderRouter = createTRPCRouter({
       });
     }),
 
-  /** Продавець змінює статус; скасування повертає товар на склад */
+  /** Seller changes order status; cancelling returns items to stock */
   updateStatus: protectedProcedure
     .input(
       z.object({
@@ -150,7 +150,7 @@ export const orderRouter = createTRPCRouter({
         if (!sellerTransitions[order.status].includes(input.status)) {
           throw new TRPCError({
             code: "BAD_REQUEST",
-            message: `Неможливо змінити статус ${order.status} → ${input.status}`,
+            message: `Cannot change status ${order.status} → ${input.status}`,
           });
         }
 
@@ -166,7 +166,7 @@ export const orderRouter = createTRPCRouter({
       });
     }),
 
-  /** Покупець може скасувати замовлення, поки воно не оплачене */
+  /** Buyer may cancel an order while it is still unpaid */
   cancel: protectedProcedure
     .input(z.object({ orderId: z.number().int() }))
     .mutation(async ({ ctx, input }) => {
@@ -185,7 +185,7 @@ export const orderRouter = createTRPCRouter({
         if (order.status !== "pending") {
           throw new TRPCError({
             code: "BAD_REQUEST",
-            message: "Скасувати можна лише неоплачене замовлення",
+            message: "Only unpaid orders can be cancelled",
           });
         }
         await restoreStock(tx, order.id);

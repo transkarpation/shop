@@ -18,7 +18,7 @@ export default function RegisterPage() {
 
   return (
     <div className="mx-auto max-w-sm">
-      <h1 className="mb-6 text-2xl font-bold">Реєстрація</h1>
+      <h1 className="mb-6 text-2xl font-bold">Sign up</h1>
       <form
         className="card space-y-4 p-6"
         onSubmit={(e) => {
@@ -29,7 +29,7 @@ export default function RegisterPage() {
         {(["name", "email", "password"] as const).map((f) => (
           <div key={f}>
             <label className="label" htmlFor={f}>
-              {{ name: "Ім'я", email: "Email", password: "Пароль (від 8 символів)" }[f]}
+              {{ name: "Name", email: "Email", password: "Password (8+ characters)" }[f]}
             </label>
             <input
               id={f}
@@ -46,11 +46,11 @@ export default function RegisterPage() {
           <p className="text-sm text-red-600">{register.error.message}</p>
         )}
         <button className="btn w-full" disabled={register.isPending}>
-          {register.isPending ? "Створюємо…" : "Створити акаунт"}
+          {register.isPending ? "Creating…" : "Create account"}
         </button>
       </form>
       <p className="mt-4 text-sm text-neutral-600">
-        Вже є акаунт? <Link href="/login" className="underline">Увійти</Link>
+        Already have an account? <Link href="/login" className="underline">Sign in</Link>
       </p>
     </div>
   );

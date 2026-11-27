@@ -11,13 +11,13 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Мої магазини</h1>
-        <Link href="/dashboard/new" className="btn">+ Новий магазин</Link>
+        <h1 className="text-2xl font-bold">My stores</h1>
+        <Link href="/dashboard/new" className="btn">+ New store</Link>
       </div>
       {stores.length === 0 ? (
         <div className="card p-8 text-center text-neutral-600">
-          У вас ще немає магазину.{" "}
-          <Link href="/dashboard/new" className="underline">Створіть перший</Link>.
+          You don&apos;t have a store yet.{" "}
+          <Link href="/dashboard/new" className="underline">Create your first one</Link>.
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -27,7 +27,7 @@ export default async function DashboardPage() {
               <div>
                 <p className="font-semibold">{s.name}</p>
                 <p className="text-sm text-neutral-500">/stores/{s.slug}</p>
-                {!s.isActive && <p className="text-xs text-amber-700">Приховано</p>}
+                {!s.isActive && <p className="text-xs text-amber-700">Hidden</p>}
               </div>
             </Link>
           ))}

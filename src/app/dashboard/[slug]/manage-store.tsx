@@ -27,9 +27,9 @@ export function ManageStore({ initialStore }: { initialStore: Store }) {
       <nav className="flex gap-2 border-b border-neutral-200">
         {(
           [
-            ["products", `Товари (${store.products.length})`],
-            ["orders", "Замовлення"],
-            ["settings", "Налаштування"],
+            ["products", `Products (${store.products.length})`],
+            ["orders", "Orders"],
+            ["settings", "Settings"],
           ] as const
         ).map(([key, label]) => (
           <button
@@ -51,7 +51,7 @@ export function ManageStore({ initialStore }: { initialStore: Store }) {
   );
 }
 
-/* --------------------------------- Товари -------------------------------- */
+/* -------------------------------- Products ------------------------------- */
 
 function ProductsTab({ store }: { store: Store }) {
   const [editing, setEditing] = useState<Product | "new" | null>(null);
@@ -66,25 +66,25 @@ function ProductsTab({ store }: { store: Store }) {
           onDone={() => setEditing(null)}
         />
       ) : (
-        <button className="btn" onClick={() => setEditing("new")}>+ Додати товар</button>
+        <button className="btn" onClick={() => setEditing("new")}>+ Add product</button>
       )}
 
       <div className="card divide-y divide-neutral-100">
         {store.products.length === 0 && (
-          <p className="p-4 text-sm text-neutral-500">Товарів ще немає.</p>
+          <p className="p-4 text-sm text-neutral-500">No products yet.</p>
         )}
         {store.products.map((p) => (
           <div key={p.id} className="flex items-center gap-4 px-4 py-3">
             <div className="flex-1">
               <p className="font-medium">
                 {p.name}
-                {!p.isActive && <span className="ml-2 text-xs text-amber-700">прихований</span>}
+                {!p.isActive && <span className="ml-2 text-xs text-amber-700">hidden</span>}
               </p>
               <p className="text-sm text-neutral-500">
-                {formatPrice(p.priceCents)} · на складі {p.stock}
+                {formatPrice(p.priceCents)} · {p.stock} in stock
               </p>
             </div>
-            <button className="btn-secondary" onClick={() => setEditing(p)}>Редагувати</button>
+            <button className="btn-secondary" onClick={() => setEditing(p)}>Edit</button>
           </div>
         ))}
       </div>
@@ -140,45 +140,45 @@ function ProductForm({
         else create.mutate({ storeId, ...data });
       }}
     >
-      <h3 className="font-semibold sm:col-span-2">{product ? "Редагування товару" : "Новий товар"}</h3>
+      <h3 className="font-semibold sm:col-span-2">{product ? "Edit product" : "New product"}</h3>
       <div className="sm:col-span-2">
-        <label className="label">Назва</label>
+        <label className="label">Name</label>
         <input className="input" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
       </div>
       <div>
-        <label className="label">Ціна, ₴</label>
+        <label className="label">Price, ₴</label>
         <input className="input" required inputMode="decimal" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
       </div>
       <div>
-        <label className="label">Кількість на складі</label>
+        <label className="label">Quantity in stock</label>
         <input className="input" type="number" min={0} required value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} />
       </div>
       <div className="sm:col-span-2">
-        <label className="label">URL зображення</label>
+        <label className="label">Image URL</label>
         <input className="input" type="url" value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} />
       </div>
       <div className="sm:col-span-2">
-        <label className="label">Опис</label>
+        <label className="label">Description</label>
         <textarea className="input" rows={4} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
       </div>
       <label className="flex items-center gap-2 text-sm sm:col-span-2">
         <input type="checkbox" checked={form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} />
-        Показувати на вітрині
+        Show on storefront
       </label>
       {error && <p className="text-sm text-red-600 sm:col-span-2">{error.message}</p>}
       <div className="flex gap-2 sm:col-span-2">
-        <button className="btn" disabled={pending}>Зберегти</button>
-        <button type="button" className="btn-secondary" onClick={onDone}>Скасувати</button>
+        <button className="btn" disabled={pending}>Save</button>
+        <button type="button" className="btn-secondary" onClick={onDone}>Cancel</button>
         {product && (
           <button
             type="button"
             className="ml-auto text-sm text-red-600 hover:underline"
             disabled={pending}
             onClick={() => {
-              if (confirm("Видалити товар?")) remove.mutate({ id: product.id });
+              if (confirm("Delete this product?")) remove.mutate({ id: product.id });
             }}
           >
-            Видалити
+            Delete
           </button>
         )}
       </div>
@@ -186,7 +186,7 @@ function ProductForm({
   );
 }
 
-/* ------------------------------- Замовлення ------------------------------ */
+/* --------------------------------- Orders -------------------------------- */
 
 function OrdersTab({ storeId }: { storeId: number }) {
   const utils = api.useUtils();
@@ -195,8 +195,8 @@ function OrdersTab({ storeId }: { storeId: number }) {
     onSuccess: () => Promise.all([utils.order.forStore.invalidate({ storeId }), utils.store.manage.invalidate()]),
   });
 
-  if (isLoading) return <p className="text-sm text-neutral-500">Завантаження…</p>;
-  if (!orders?.length) return <p className="text-sm text-neutral-500">Замовлень ще немає.</p>;
+  if (isLoading) return <p className="text-sm text-neutral-500">Loading…</p>;
+  if (!orders?.length) return <p className="text-sm text-neutral-500">No orders yet.</p>;
 
   return (
     <div className="space-y-4">
@@ -204,7 +204,7 @@ function OrdersTab({ storeId }: { storeId: number }) {
       {orders.map((o) => (
         <article key={o.id} className="card p-4">
           <header className="mb-3 flex flex-wrap items-center gap-3">
-            <span className="font-semibold">№{o.id}</span>
+            <span className="font-semibold">#{o.id}</span>
             <span className="text-sm text-neutral-500">{formatDate(o.createdAt)}</span>
             <StatusBadge status={o.status} />
             <span className="ml-auto font-semibold">{formatPrice(o.totalCents)}</span>
@@ -234,7 +234,7 @@ function OrdersTab({ storeId }: { storeId: number }) {
   );
 }
 
-/* ------------------------------ Налаштування ----------------------------- */
+/* -------------------------------- Settings ------------------------------- */
 
 function SettingsTab({ store }: { store: Store }) {
   const router = useRouter();
@@ -261,24 +261,24 @@ function SettingsTab({ store }: { store: Store }) {
       }}
     >
       <div>
-        <label className="label">Назва</label>
+        <label className="label">Name</label>
         <input className="input" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
       </div>
       <div>
-        <label className="label">Опис</label>
+        <label className="label">Description</label>
         <textarea className="input" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
       </div>
       <div>
-        <label className="label">URL логотипу</label>
+        <label className="label">Logo URL</label>
         <input className="input" type="url" value={form.logoUrl} onChange={(e) => setForm({ ...form, logoUrl: e.target.value })} />
       </div>
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} />
-        Магазин видимий для покупців
+        Store is visible to buyers
       </label>
       {update.error && <p className="text-sm text-red-600">{update.error.message}</p>}
-      {update.isSuccess && <p className="text-sm text-green-700">Збережено</p>}
-      <button className="btn" disabled={update.isPending}>Зберегти</button>
+      {update.isSuccess && <p className="text-sm text-green-700">Saved</p>}
+      <button className="btn" disabled={update.isPending}>Save</button>
     </form>
   );
 }

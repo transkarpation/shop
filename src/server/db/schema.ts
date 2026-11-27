@@ -10,7 +10,7 @@ import {
 import type { AdapterAccount } from "next-auth/adapters";
 
 /* ------------------------------------------------------------------ */
-/* Auth (таблиці, яких очікує @auth/drizzle-adapter)                   */
+/* Auth (tables expected by @auth/drizzle-adapter)                     */
 /* ------------------------------------------------------------------ */
 
 export const users = pgTable(
@@ -25,7 +25,7 @@ export const users = pgTable(
     email: d.varchar({ length: 255 }).notNull(),
     emailVerified: d.timestamp({ mode: "date", withTimezone: true }),
     image: d.varchar({ length: 255 }),
-    /** null для користувачів, що увійшли лише через OAuth */
+    /** null for users who only sign in via OAuth */
     passwordHash: d.varchar({ length: 255 }),
     createdAt: d
       .timestamp({ withTimezone: true })
@@ -83,7 +83,7 @@ export const verificationTokens = pgTable(
 );
 
 /* ------------------------------------------------------------------ */
-/* Маркетплейс                                                         */
+/* Marketplace                                                         */
 /* ------------------------------------------------------------------ */
 
 export const stores = pgTable(
@@ -120,7 +120,7 @@ export const products = pgTable(
       .references(() => stores.id, { onDelete: "cascade" }),
     name: d.varchar({ length: 200 }).notNull(),
     description: d.text(),
-    /** Ціна в копійках, щоб уникнути похибок з float */
+    /** Price in kopecks (minor units) to avoid floating-point errors */
     priceCents: d.integer().notNull(),
     stock: d.integer().default(0).notNull(),
     imageUrl: d.varchar({ length: 1024 }),
@@ -166,7 +166,7 @@ export const orderStatus = pgEnum("order_status", [
   "cancelled",
 ]);
 
-/** Одне замовлення = один магазин. Кошик з кількох магазинів розбивається на кілька замовлень. */
+/** One order = one store. A cart with items from several stores is split into several orders. */
 export const orders = pgTable(
   "order",
   (d) => ({
@@ -206,7 +206,7 @@ export const orderItems = pgTable(
     productId: d
       .integer()
       .references(() => products.id, { onDelete: "set null" }),
-    /** Знімок назви й ціни на момент покупки */
+    /** Snapshot of name and price at purchase time */
     productName: d.varchar({ length: 200 }).notNull(),
     unitPriceCents: d.integer().notNull(),
     quantity: d.integer().notNull(),

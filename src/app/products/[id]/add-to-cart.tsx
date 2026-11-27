@@ -17,11 +17,11 @@ export function AddToCart({ productId, disabled }: { productId: number; disabled
         disabled={disabled || add.isPending}
         onClick={() => add.mutate({ productId, quantity: 1 })}
       >
-        {add.isPending ? "Додаємо…" : "Додати в кошик"}
+        {add.isPending ? "Adding…" : "Add to cart"}
       </button>
       {add.isSuccess && (
         <Link href="/cart" className="text-sm underline">
-          Додано — перейти в кошик
+          Added. Go to cart
         </Link>
       )}
       {add.error && <p className="text-sm text-red-600">{add.error.message}</p>}

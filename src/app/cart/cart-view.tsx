@@ -30,12 +30,12 @@ export function CartView() {
   if (cart.items.length === 0) {
     return (
       <p className="text-neutral-500">
-        Кошик порожній. <Link href="/" className="underline">До товарів</Link>
+        Your cart is empty. <Link href="/" className="underline">Browse products</Link>
       </p>
     );
   }
 
-  // Групуємо за магазином — так само буде створено замовлення
+  // Group by store, the same way checkout splits orders
   const byStore = new Map<number, typeof cart.items>();
   for (const item of cart.items) {
     const list = byStore.get(item.product.store.id) ?? [];
@@ -90,29 +90,29 @@ export function CartView() {
         }}
       >
         <div className="flex justify-between text-lg font-semibold">
-          <span>Разом</span>
+          <span>Total</span>
           <span>{formatPrice(cart.totalCents)}</span>
         </div>
         {byStore.size > 1 && (
           <p className="text-xs text-neutral-500">
-            Буде створено {byStore.size} замовлення — по одному на кожен магазин.
+            {byStore.size} orders will be created, one per store.
           </p>
         )}
         <div>
-          <label className="label">Отримувач</label>
+          <label className="label">Recipient</label>
           <input className="input" required value={shipping.shippingName} onChange={(e) => setShipping({ ...shipping, shippingName: e.target.value })} />
         </div>
         <div>
-          <label className="label">Телефон</label>
+          <label className="label">Phone</label>
           <input className="input" type="tel" required value={shipping.shippingPhone} onChange={(e) => setShipping({ ...shipping, shippingPhone: e.target.value })} />
         </div>
         <div>
-          <label className="label">Адреса доставки</label>
+          <label className="label">Shipping address</label>
           <textarea className="input" rows={3} required value={shipping.shippingAddress} onChange={(e) => setShipping({ ...shipping, shippingAddress: e.target.value })} />
         </div>
         {checkout.error && <p className="text-sm text-red-600">{checkout.error.message}</p>}
         <button className="btn w-full" disabled={checkout.isPending}>
-          {checkout.isPending ? "Оформлюємо…" : "Оформити замовлення"}
+          {checkout.isPending ? "Placing order…" : "Place order"}
         </button>
       </form>
     </div>

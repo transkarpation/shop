@@ -5,7 +5,7 @@ export default async function NewStorePage() {
   await requireSession("/dashboard/new");
   return (
     <div className="mx-auto max-w-lg">
-      <h1 className="mb-6 text-2xl font-bold">Новий магазин</h1>
+      <h1 className="mb-6 text-2xl font-bold">New store</h1>
       <NewStoreForm />
     </div>
   );

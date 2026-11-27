@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 
 import { auth } from "~/server/auth";
 
-/** Для серверних сторінок: редірект на /login, якщо користувач не увійшов */
+/** For server pages: redirect to /login when the user is not signed in */
 export async function requireSession(callbackUrl: string) {
   const session = await auth();
   if (!session?.user) redirect(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);

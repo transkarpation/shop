@@ -1,105 +1,122 @@
-# Shop — маркетплейс магазинів
+# Shop — multi-vendor marketplace
 
-Платформа, де користувачі реєструють власні магазини й продають товари, а покупці купують у різних продавців з одного кошика.
+A platform where users open their own stores and sell products, and buyers purchase from several sellers in a single cart.
 
-**Стек (T3):** Next.js 15 (App Router) · tRPC 11 · Drizzle ORM · PostgreSQL 17 (Docker Compose) · Auth.js v5 · Tailwind CSS 4 · Zod
+**Stack (T3):** Next.js 15 (App Router) · tRPC 11 · Drizzle ORM · PostgreSQL 17 (Docker Compose) · Auth.js v5 · Tailwind CSS 4 · Zod
 
-## Швидкий старт
+## Quick start
 
-Потрібні Node.js 20+, pnpm і Docker.
+Requires Node.js 20+, pnpm and Docker.
 
 ```bash
 pnpm install
-cp .env.example .env          # і встав AUTH_SECRET: npx auth secret
-pnpm db:setup                 # підняти Postgres → міграції → демо-дані
+cp .env.example .env          # then set AUTH_SECRET: npx auth secret
+pnpm db:setup                 # start Postgres → run migrations → seed demo data
 pnpm dev                      # http://localhost:3000
 ```
 
-Демо-акаунти (пароль `password123`):
+### Demo accounts
 
-| Email               | Роль                        |
-| ------------------- | --------------------------- |
-| alice@example.com   | власниця магазину Coffee Lab |
-| bob@example.com     | власник магазину Wood Craft  |
-| buyer@example.com   | покупець                    |
+All demo accounts use the password `password123`. In dev, `/login` shows a one-click sign-in button for each of them.
 
-## Скрипти
+| Email               | Role   | What's there                          |
+| ------------------- | ------ | ------------------------------------- |
+| alice@example.com   | seller | Coffee Lab, Tea House                 |
+| bob@example.com     | seller | Wood Craft                            |
+| olena@example.com   | seller | Clay Studio                           |
+| taras@example.com   | seller | Bike Dock                             |
+| buyer@example.com   | buyer  | orders + a cart spanning three stores |
+| maria@example.com   | buyer  | orders                                |
+| ivan@example.com    | buyer  | orders                                |
 
-| Команда            | Що робить                                         |
-| ------------------ | ------------------------------------------------- |
-| `pnpm db:up`       | запускає Postgres у Docker і чекає healthcheck    |
-| `pnpm db:down`     | зупиняє контейнер (дані лишаються у volume)       |
-| `pnpm db:generate` | генерує SQL-міграцію зі змін у `schema.ts`        |
-| `pnpm db:migrate`  | застосовує міграції з `drizzle/`                  |
-| `pnpm db:push`     | синхронізує схему без міграцій (лише для прототипування) |
-| `pnpm db:seed`     | демо-дані (пропускається, якщо БД не порожня)     |
-| `pnpm db:studio`   | Drizzle Studio — GUI для бази                     |
-| `pnpm typecheck`   | перевірка типів                                   |
+Accounts are defined in `src/server/db/demo-accounts.ts`; stores, products and orders in `src/server/db/seed.ts`.
+Demo sign-in buttons are always shown in dev and, in production, only with `DEMO_LOGIN=true`.
+The passwords are public, so keep the flag off on a real deployment.
 
-Повністю скинути базу: `docker compose down -v && pnpm db:setup`.
+## Scripts
 
-## Структура
+| Command            | What it does                                              |
+| ------------------ | --------------------------------------------------------- |
+| `pnpm db:up`       | start Postgres in Docker and wait for the healthcheck     |
+| `pnpm db:down`     | stop the container (data stays in the volume)            |
+| `pnpm db:generate` | generate an SQL migration from changes in `schema.ts`     |
+| `pnpm db:migrate`  | apply migrations from `drizzle/`                          |
+| `pnpm db:push`     | sync the schema without migrations (prototyping only)     |
+| `pnpm db:seed`     | seed demo data (skipped if the database is not empty)    |
+| `pnpm db:reset`    | truncate all tables and seed demo data again              |
+| `pnpm db:setup`    | `db:up` + `db:migrate` + `db:seed`                        |
+| `pnpm db:studio`   | Drizzle Studio, a GUI for the database                    |
+| `pnpm typecheck`   | TypeScript type check                                     |
+
+Re-seed demo data: `pnpm db:reset`. Drop the database including the schema: `docker compose down -v && pnpm db:setup`.
+
+> `pnpm build` writes to the same `.next` folder as `pnpm dev`. Stop the dev server before building, or it will start returning 500s (fix: `rm -rf .next && pnpm dev`).
+
+## Project structure
 
 ```
 src/
-├── app/                      # сторінки (App Router)
-│   ├── page.tsx              # каталог товарів + пошук
-│   ├── stores/               # список магазинів і вітрина /stores/[slug]
-│   ├── products/[id]/        # сторінка товару, «Додати в кошик»
-│   ├── cart/                 # кошик і оформлення
-│   ├── orders/               # замовлення покупця
-│   ├── dashboard/            # кабінет продавця: магазини, товари, замовлення
-│   └── (auth)/               # /login, /register
+├── app/                      # pages (App Router)
+│   ├── page.tsx              # product catalog + search
+│   ├── stores/               # store list and storefront /stores/[slug]
+│   ├── products/[id]/        # product page, "add to cart"
+│   ├── cart/                 # cart and checkout
+│   ├── orders/               # buyer's orders
+│   ├── dashboard/            # seller dashboard: stores, products, orders
+│   └── (auth)/               # /login (incl. demo sign-in), /register
 ├── server/
 │   ├── api/
 │   │   ├── routers/          # tRPC: auth, store, product, cart, order
-│   │   ├── ownership.ts      # перевірки «це мій магазин / товар»
-│   │   └── trpc.ts           # контекст, publicProcedure, protectedProcedure
-│   ├── auth/                 # Auth.js: email+пароль, опційно Discord
+│   │   ├── ownership.ts      # "is this my store / product" checks
+│   │   └── trpc.ts           # context, publicProcedure, protectedProcedure
+│   ├── auth/                 # Auth.js: email + password, optional Discord
+│   ├── demo.ts               # demo login feature flag
 │   └── db/
-│       ├── schema.ts         # Drizzle-схема
+│       ├── schema.ts         # Drizzle schema
+│       ├── demo-accounts.ts  # demo accounts shared by seed and /login
 │       └── seed.ts
-├── lib/format.ts             # ціни, статуси замовлень, переходи статусів
-└── trpc/                     # tRPC-клієнти для RSC і React
-drizzle/                      # SQL-міграції (комітяться в репозиторій)
+├── lib/format.ts             # prices, order status labels and transitions
+└── trpc/                     # tRPC clients for RSC and React
+drizzle/                      # SQL migrations (committed)
 docker-compose.yml            # Postgres
 ```
 
-## Модель даних
+## Data model
 
-- **user** — акаунт; `passwordHash` для входу через email, `null` для OAuth.
-- **store** — магазин користувача, унікальний `slug` → `/stores/<slug>`. В одного користувача може бути кілька магазинів.
-- **product** — товар магазину. Ціна в копійках (`priceCents`), залишок `stock`.
-- **cart_item** — кошик, зберігається в БД (ключ `userId + productId`).
-- **order** — замовлення **в одному магазині**. Кошик з товарами кількох продавців при оформленні розбивається на кілька замовлень.
-- **order_item** — знімок назви й ціни на момент покупки, тож пізніші зміни товару не змінюють історію.
+- **user**: an account. `passwordHash` is set for email sign-in and is `null` for OAuth-only users.
+- **store**: a user's store with a unique `slug` → `/stores/<slug>`. A user may own several stores.
+- **product**: an item in a store. Price is stored in minor units (`priceCents`, kopecks for UAH); `stock` is the quantity on hand.
+- **cart_item**: the cart, stored in the database (key: `userId + productId`).
+- **order**: an order **from a single store**. At checkout, a cart with items from several sellers is split into one order per store.
+- **order_item**: a snapshot of product name and price at purchase time, so later product edits don't rewrite order history.
 
-### Життєвий цикл замовлення
+### Order lifecycle
 
 ```
 pending ──► paid ──► shipped ──► delivered
    │          │
-   └──────────┴──► cancelled   (залишки повертаються на склад)
+   └──────────┴──► cancelled   (items are returned to stock)
 ```
 
-Статус змінює продавець. Покупець може скасувати замовлення, поки воно в статусі `pending`. Переходи описані в `sellerTransitions` (`src/lib/format.ts`) і перевіряються на сервері.
+The seller changes the status. The buyer can cancel an order while it is `pending`. Allowed transitions are defined in `sellerTransitions` (`src/lib/format.ts`) and enforced on the server.
 
-Оформлення (`order.checkout`) виконується в одній транзакції з `SELECT … FOR UPDATE` на товарах, тому два одночасні покупці не продадуть більше, ніж є на складі.
+Checkout (`order.checkout`) runs in a single transaction with `SELECT … FOR UPDATE` on the products, so two concurrent buyers can't buy more than is in stock.
 
-## Авторизація
+## Authentication
 
-- **Email + пароль** працює одразу (Auth.js Credentials, bcrypt, JWT-сесії).
-- **Discord** вмикається, якщо заповнити `AUTH_DISCORD_ID` і `AUTH_DISCORD_SECRET`.
-- `AUTH_TRUST_HOST=true` потрібен для `next start` і self-hosting за проксі.
+- **Email + password** works out of the box (Auth.js Credentials, bcrypt, JWT sessions).
+- **Demo sign-in** buttons on `/login` (see above), controlled by `DEMO_LOGIN`.
+- **Discord** is enabled when `AUTH_DISCORD_ID` and `AUTH_DISCORD_SECRET` are set.
+- `AUTH_TRUST_HOST=true` is required for `next start` and self-hosting behind a proxy.
 
-## Що далі
+## Not implemented yet
 
-Свідомо не зроблено, щоб лишити основу простою:
+Left out on purpose to keep the base simple:
 
-- онлайн-оплата (LiqPay / Stripe / Monobank) — зараз статус `paid` продавець ставить вручну;
-- завантаження зображень (S3 / UploadThing) — зараз це URL;
-- email-сповіщення про нові замовлення;
-- категорії, фільтри, пагінація каталогу;
-- відгуки й рейтинги;
-- комісія платформи й виплати продавцям;
-- модерація магазинів і роль адміністратора.
+- online payments (LiqPay / Stripe / Monobank): sellers currently set `paid` by hand;
+- image uploads (S3 / UploadThing): images are URLs for now;
+- email notifications about new orders;
+- categories, filters and catalog pagination;
+- reviews and ratings;
+- platform commission and seller payouts;
+- store moderation and an admin role.

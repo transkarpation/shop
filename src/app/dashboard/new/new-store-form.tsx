@@ -32,7 +32,7 @@ export function NewStoreForm() {
       }}
     >
       <div>
-        <label className="label">Назва</label>
+        <label className="label">Name</label>
         <input
           className="input"
           required
@@ -48,7 +48,7 @@ export function NewStoreForm() {
         {err("name") && <p className="mt-1 text-xs text-red-600">{err("name")}</p>}
       </div>
       <div>
-        <label className="label">Адреса магазину</label>
+        <label className="label">Store URL</label>
         <div className="flex items-center gap-1 text-sm text-neutral-500">
           /stores/
           <input
@@ -64,18 +64,18 @@ export function NewStoreForm() {
         {err("slug") && <p className="mt-1 text-xs text-red-600">{err("slug")}</p>}
       </div>
       <div>
-        <label className="label">Опис</label>
+        <label className="label">Description</label>
         <textarea className="input" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
       </div>
       <div>
-        <label className="label">URL логотипу (необов&apos;язково)</label>
+        <label className="label">Logo URL (optional)</label>
         <input className="input" type="url" value={form.logoUrl} onChange={(e) => setForm({ ...form, logoUrl: e.target.value })} />
       </div>
       {create.error && !create.error.data?.zodError && (
         <p className="text-sm text-red-600">{create.error.message}</p>
       )}
       <button className="btn w-full" disabled={create.isPending}>
-        {create.isPending ? "Створюємо…" : "Створити магазин"}
+        {create.isPending ? "Creating…" : "Create store"}
       </button>
     </form>
   );

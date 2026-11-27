@@ -22,7 +22,7 @@ export default async function ManageStorePage({
       <div className="mb-6 flex flex-wrap items-center gap-4">
         <h1 className="text-2xl font-bold">{store.name}</h1>
         <Link href={`/stores/${store.slug}`} className="text-sm underline">
-          Відкрити вітрину →
+          View storefront →
         </Link>
       </div>
       <ManageStore initialStore={store} />

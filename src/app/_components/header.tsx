@@ -13,15 +13,15 @@ export async function Header() {
           Shop
         </Link>
         <nav className="flex gap-4 text-sm text-neutral-600">
-          <Link href="/" className="hover:text-neutral-900">Товари</Link>
-          <Link href="/stores" className="hover:text-neutral-900">Магазини</Link>
+          <Link href="/" className="hover:text-neutral-900">Products</Link>
+          <Link href="/stores" className="hover:text-neutral-900">Stores</Link>
         </nav>
 
         <div className="ml-auto flex items-center gap-4 text-sm">
           {session?.user ? (
             <>
-              <Link href="/dashboard" className="hover:underline">Мої магазини</Link>
-              <Link href="/orders" className="hover:underline">Замовлення</Link>
+              <Link href="/dashboard" className="hover:underline">My stores</Link>
+              <Link href="/orders" className="hover:underline">Orders</Link>
               <CartBadge />
               <form
                 action={async () => {
@@ -30,14 +30,14 @@ export async function Header() {
                 }}
               >
                 <button className="text-neutral-500 hover:text-neutral-900">
-                  Вийти ({session.user.name ?? session.user.email})
+                  Sign out ({session.user.name ?? session.user.email})
                 </button>
               </form>
             </>
           ) : (
             <>
-              <Link href="/login" className="hover:underline">Увійти</Link>
-              <Link href="/register" className="btn">Зареєструватися</Link>
+              <Link href="/login" className="hover:underline">Sign in</Link>
+              <Link href="/register" className="btn">Sign up</Link>
             </>
           )}
         </div>

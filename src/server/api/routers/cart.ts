@@ -46,7 +46,7 @@ export const cartRouter = createTRPCRouter({
       });
       if (!product) throw new TRPCError({ code: "NOT_FOUND" });
       if (product.stock < 1) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "Товару немає в наявності" });
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Out of stock" });
       }
 
       await ctx.db

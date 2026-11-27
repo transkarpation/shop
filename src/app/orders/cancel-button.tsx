@@ -12,10 +12,10 @@ export function CancelOrderButton({ orderId }: { orderId: number }) {
       className="btn-secondary"
       disabled={cancel.isPending}
       onClick={() => {
-        if (confirm("Скасувати замовлення?")) cancel.mutate({ orderId });
+        if (confirm("Cancel this order?")) cancel.mutate({ orderId });
       }}
     >
-      Скасувати
+      Cancel
     </button>
   );
 }

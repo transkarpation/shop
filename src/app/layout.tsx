@@ -7,8 +7,8 @@ import { Header } from "~/app/_components/header";
 import { TRPCReactProvider } from "~/trpc/react";
 
 export const metadata: Metadata = {
-  title: "Shop — маркетплейс",
-  description: "Платформа, де кожен може відкрити свій магазин",
+  title: "Shop — marketplace",
+  description: "A platform where anyone can open their own store",
   icons: [{ rel: "icon", url: "/favicon.ico" }],
 };
 
@@ -21,7 +21,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="uk" className={geist.variable}>
+    <html lang="en" className={geist.variable}>
       <body className="min-h-screen bg-neutral-50 text-neutral-900 antialiased">
         <TRPCReactProvider>
           <Header />

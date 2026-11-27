@@ -34,7 +34,7 @@ const providers: Provider[] = [
     name: "Email",
     credentials: {
       email: { label: "Email", type: "email" },
-      password: { label: "Пароль", type: "password" },
+      password: { label: "Password", type: "password" },
     },
     async authorize(raw) {
       const parsed = credentialsSchema.safeParse(raw);
@@ -59,7 +59,7 @@ if (env.AUTH_DISCORD_ID && env.AUTH_DISCORD_SECRET) {
 
 export const authConfig = {
   providers,
-  // Credentials-провайдер у Auth.js працює лише з JWT-сесіями.
+  // The Auth.js Credentials provider only works with JWT sessions.
   session: { strategy: "jwt" },
   pages: { signIn: "/login" },
   adapter: DrizzleAdapter(db, {

@@ -1,6 +1,7 @@
-const uah = new Intl.NumberFormat("uk-UA", {
+const uah = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "UAH",
+  currencyDisplay: "narrowSymbol",
 });
 
 export function formatPrice(cents: number) {
@@ -14,20 +15,20 @@ export function parsePriceToCents(value: string) {
 }
 
 export const orderStatusLabel = {
-  pending: "Очікує оплати",
-  paid: "Оплачено",
-  shipped: "Відправлено",
-  delivered: "Доставлено",
-  cancelled: "Скасовано",
+  pending: "Awaiting payment",
+  paid: "Paid",
+  shipped: "Shipped",
+  delivered: "Delivered",
+  cancelled: "Cancelled",
 } as const;
 
 export function formatDate(d: Date) {
-  return d.toLocaleString("uk-UA", { dateStyle: "medium", timeStyle: "short" });
+  return d.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
 }
 
 export type OrderStatus = keyof typeof orderStatusLabel;
 
-/** Дозволені переходи статусу замовлення для продавця (спільні для сервера й UI) */
+/** Order status transitions allowed for sellers (shared by server and UI) */
 export const sellerTransitions: Record<OrderStatus, OrderStatus[]> = {
   pending: ["paid", "cancelled"],
   paid: ["shipped", "cancelled"],

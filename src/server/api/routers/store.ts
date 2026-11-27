@@ -16,7 +16,7 @@ const slugSchema = z
   .toLowerCase()
   .min(3)
   .max(64)
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Лише латиниця, цифри та дефіси");
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Only lowercase letters, digits and hyphens");
 
 const storeInput = z.object({
   name: z.string().trim().min(2).max(120),
@@ -25,7 +25,7 @@ const storeInput = z.object({
 });
 
 export const storeRouter = createTRPCRouter({
-  /** Публічний список активних магазинів */
+  /** Public list of active stores */
   list: publicProcedure
     .input(z.object({ search: z.string().trim().optional() }).optional())
     .query(({ ctx, input }) => {
@@ -56,7 +56,7 @@ export const storeRouter = createTRPCRouter({
       return store;
     }),
 
-  /** Магазини поточного користувача (кабінет продавця) */
+  /** Stores owned by the current user (seller dashboard) */
   mine: protectedProcedure.query(({ ctx }) => {
     return ctx.db.query.stores.findMany({
       where: eq(stores.ownerId, ctx.session.user.id),
@@ -64,7 +64,7 @@ export const storeRouter = createTRPCRouter({
     });
   }),
 
-  /** Повні дані магазину для власника, включно з неактивними товарами */
+  /** Full store data for its owner, including inactive products */
   manage: protectedProcedure
     .input(z.object({ slug: z.string() }))
     .query(async ({ ctx, input }) => {
@@ -89,7 +89,7 @@ export const storeRouter = createTRPCRouter({
       if (taken) {
         throw new TRPCError({
           code: "CONFLICT",
-          message: "Ця адреса магазину вже зайнята",
+          message: "This store URL is already taken",
         });
       }
 

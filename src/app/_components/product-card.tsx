@@ -41,7 +41,7 @@ export function ProductCard({
         <p className="font-semibold">
           {formatPrice(product.priceCents)}
           {product.stock === 0 && (
-            <span className="ml-2 text-xs font-normal text-red-600">немає в наявності</span>
+            <span className="ml-2 text-xs font-normal text-red-600">out of stock</span>
           )}
         </p>
       </div>
@@ -53,7 +53,7 @@ export function SearchForm({ defaultValue, placeholder }: { defaultValue?: strin
   return (
     <form className="flex gap-2">
       <input name="q" defaultValue={defaultValue} placeholder={placeholder} className="input max-w-sm" />
-      <button className="btn-secondary">Шукати</button>
+      <button className="btn-secondary">Search</button>
     </form>
   );
 }

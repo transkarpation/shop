@@ -23,7 +23,7 @@ export const authRouter = createTRPCRouter({
       if (existing) {
         throw new TRPCError({
           code: "CONFLICT",
-          message: "Користувач з таким email вже існує",
+          message: "A user with this email already exists",
         });
       }
 

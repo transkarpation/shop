@@ -16,17 +16,17 @@ export default async function OrdersPage({
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Мої замовлення</h1>
+      <h1 className="text-2xl font-bold">My orders</h1>
       {placed && (
         <p className="rounded-lg bg-green-50 p-3 text-sm text-green-800">
-          Дякуємо! Замовлення оформлено — продавець побачить його у своєму кабінеті.
+          Thank you! Your order has been placed. The seller will see it in their dashboard.
         </p>
       )}
-      {orders.length === 0 && <p className="text-neutral-500">Замовлень ще немає.</p>}
+      {orders.length === 0 && <p className="text-neutral-500">No orders yet.</p>}
       {orders.map((o) => (
         <article key={o.id} className="card p-4">
           <header className="mb-3 flex flex-wrap items-center gap-3">
-            <span className="font-semibold">№{o.id}</span>
+            <span className="font-semibold">#{o.id}</span>
             <Link href={`/stores/${o.store.slug}`} className="text-sm hover:underline">{o.store.name}</Link>
             <span className="text-sm text-neutral-500">{formatDate(o.createdAt)}</span>
             <StatusBadge status={o.status} />

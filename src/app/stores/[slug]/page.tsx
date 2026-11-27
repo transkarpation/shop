@@ -21,13 +21,13 @@ export default async function StorePage({
           <h1 className="text-2xl font-bold">{store.name}</h1>
           {store.description && <p className="mt-1 text-neutral-600">{store.description}</p>}
           <p className="mt-2 text-xs text-neutral-500">
-            Продавець: {store.owner.name} · {store.products.length} товарів
+            Seller: {store.owner.name} · {store.products.length} {store.products.length === 1 ? "product" : "products"}
           </p>
         </div>
       </section>
 
       {store.products.length === 0 ? (
-        <p className="text-neutral-500">У магазині поки немає товарів.</p>
+        <p className="text-neutral-500">This store has no products yet.</p>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {store.products.map((p) => (
